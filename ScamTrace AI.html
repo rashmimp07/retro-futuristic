@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScamTrace AI</title>
+<meta name="claude:search" content="A retro-futuristic clickable prototype of ScamTrace AI, a QR code scam checker. It has a landing screen, a scan screen and simulated empty, loading, low risk, high risk and error states.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14112B;--ink:#F5EFE0;--go:#FF7A3D;--teal:#3DD6C6;--warn:#FFC857;--bad:#FF6B6B;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg) linear-gradient(transparent 31px,#3dd6c614 32px) 0 0/32px 32px;color:var(--ink);font:17px/1.5 "Space Grotesk",sans-serif}
+main{max-width:420px;min-height:100%;margin:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:Orbitron,sans-serif;line-height:1.25;margin:0}h1{font-size:1.65rem}h2{font-size:1.3rem}p{margin:0}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center}
+.scope{width:220px;aspect-ratio:1;margin:auto;border:2px solid var(--teal);border-radius:50%;display:grid;place-items:center;box-shadow:0 0 28px #3dd6c655;background:repeating-radial-gradient(circle,transparent 0 34px,#3dd6c633 35px 36px);font:700 3.5rem Orbitron,sans-serif}
+.spin{background:conic-gradient(#3dd6c6aa,transparent 90deg);animation:s 1.4s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+button{font:700 1rem Orbitron,sans-serif;border-radius:12px;min-height:52px;width:100%;cursor:pointer;border:2px solid var(--teal);background:var(--bg);color:var(--teal)}
+button.go{min-height:64px;background:var(--go);border-color:var(--go);color:var(--bg);box-shadow:0 0 24px #ff7a3d88}
+button:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.url{overflow-wrap:anywhere;border:1px dashed currentColor;border-radius:12px;padding:10px}
+ul{text-align:left;margin:0}
+label{font-size:.9rem;text-align:center}select{font:inherit;background:var(--bg);color:var(--ink);border-radius:8px}
+</style></head><body><main id="app" aria-live="polite"></main>
+<script>
+const app=document.getElementById('app');let outcome='low',timer;
+const btn=(t,a,go)=>`<button class="${go?'go':''}" data-a="${a}">${t}</button>`;
+const orb=(s,c='teal',cls='')=>`<div class="scope ${cls}" style="border-color:var(--${c});color:var(--${c})" aria-hidden="true">${s}</div>`;
+const screens={
+home:()=>`<div class="mid">${orb('▦')}<h1>ScamTrace AI checks a QR code for scam signs before you open it.</h1></div>${btn('Scan a QR code','empty',1)}`,
+empty:()=>`<h2>Scan</h2><div class="mid">${orb('⌖')}<p>No scans yet. Point your camera at a QR code.</p></div>${btn('Scan a QR code','load',1)}${btn('Upload an image','load')}
+<label>Demo result: <select id="o"><option value="low">Low risk</option><option value="high">High risk</option><option value="error">Can’t read code</option></select></label>`,
+load:()=>`<div class="mid">${orb('','teal','spin')}<h2>Checking this link…</h2></div>${btn('Cancel','empty')}`,
+low:()=>`<div class="mid">${orb('✓')}<h2>No scam signs found</h2><p class="url">https://example.com/menu</p><p>Still check that the address is the one you expect.</p></div>${btn('Open link','demo',1)}${btn('Scan another','empty')}`,
+high:()=>`<div class="mid">${orb('!','bad')}<h2 style="color:var(--bad)">Likely a scam. Don’t open it.</h2><p class="url">http://paytm-kyc-verify.example/login</p><ul><li>Imitates a payment brand</li><li>Asks you to log in</li><li>No secure connection (http)</li></ul></div>${btn('Scan another','empty',1)}`,
+error:()=>`<div class="mid">${orb('?','warn')}<h2 style="color:var(--warn)">We couldn’t read that code</h2><p>Try better light or upload an image.</p></div>${btn('Try again','empty',1)}${btn('Upload an image','load')}`
+};
+function show(n){clearTimeout(timer);app.innerHTML=screens[n]();const o=document.getElementById('o');if(o){o.value=outcome;o.onchange=()=>outcome=o.value}if(n==='load')timer=setTimeout(()=>show(outcome),2200)}
+app.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='demo'){b.textContent='Demo only: no link opened';return}show(b.dataset.a)};
+show('home');
+</script></body></html>
